@@ -1,0 +1,147 @@
+{
+  "totalRevenue": {
+    "value": "R723,000",
+    "change": "+15.2%",
+    "changeType": "positive"
+  },
+  "chromeProcessed": {
+    "value": "5,500 kg",
+    "change": "+12.8%",
+    "changeType": "positive"
+  },
+  "activeProjects": {
+    "value": "1",
+    "change": "+1",
+    "changeType": "positive"
+  },
+  "avgProcessingTime": {
+    "value": "70.3 days",
+    "change": "-2.3 days",
+    "changeType": "positive"
+  },
+  "cards": [
+    {
+      "id": 1,
+      "title": "Profit Margin",
+      "value": "10.7%",
+      "change": "+3.2%",
+      "changeType": "positive",
+      "icon": "trending-up"
+    },
+    {
+      "id": 2,
+      "title": "Customer Satisfaction",
+      "value": "4.8/5",
+      "change": "+0.2",
+      "changeType": "positive",
+      "icon": "star"
+    },
+    {
+      "id": 3,
+      "title": "Cost Efficiency",
+      "value": "89.3%",
+      "change": "+1.8%",
+      "changeType": "positive",
+      "icon": "dollar-sign"
+    }
+  ],
+  "revenueTrend": [
+    {
+      "date": "2024-03",
+      "value": 280000.0
+    },
+    {
+      "date": "2024-04",
+      "value": 320000.0
+    },
+    {
+      "date": "2024-05",
+      "value": 350000.0
+    },
+    {
+      "date": "2024-06",
+      "value": 380000.0
+    },
+    {
+      "date": "2024-07",
+      "value": 420000.0
+    },
+    {
+      "date": "2024-08",
+      "value": 723000.0
+    }
+  ],
+  "productionData": [
+    {
+      "category": "Crushed",
+      "value": 1
+    },
+    {
+      "category": "Uncrushed",
+      "value": 1
+    },
+    {
+      "category": "Tailings",
+      "value": 1
+    }
+  ],
+  "costBreakdown": [
+    {
+      "category": "Labor",
+      "value": 35000.0
+    },
+    {
+      "category": "Utilities",
+      "value": 18000.0
+    },
+    {
+      "category": "Maintenance",
+      "value": 12000.0
+    },
+    {
+      "category": "Chemicals",
+      "value": 6500.0
+    },
+    {
+      "category": "Admin",
+      "value": 4500.0
+    }
+  ],
+  "projectStatus": [
+    {
+      "status": "Active",
+      "value": 1
+    },
+    {
+      "status": "Completed",
+      "value": 1
+    },
+    {
+      "status": "Planning",
+      "value": 1
+    }
+  ],
+  "recentAlerts": [
+    {
+      "id": 1,
+      "title": "High Cost Alert",
+      "description": "Project MLK-PJ-001 exceeded budget by 15%",
+      "severity": "high",
+      "time": "2 hours ago"
+    },
+    {
+      "id": 2,
+      "title": "Equipment Maintenance",
+      "description": "Crusher #3 requires scheduled maintenance",
+      "severity": "medium",
+      "time": "4 hours ago"
+    },
+    {
+      "id": 3,
+      "title": "Quality Check",
+      "description": "Batch #2024-001 passed quality inspection",
+      "severity": "low",
+      "time": "6 hours ago"
+    }
+  ]
+}

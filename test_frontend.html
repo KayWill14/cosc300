@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Test</title>
+</head>
+<body>
+    <h1>Frontend Test</h1>
+    <button onclick="testAPI()">Test API Call</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            try {
+                console.log('Testing API call...');
+                const response = await fetch('http://localhost:8002/test-prediction', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        projectType: 'Loading',
+                        loadCount: 10,
+                        materialStatus: 'Crushed',
+                        startDate: '2024-12-01'
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Response data:', data);
+                    document.getElementById('result').innerHTML = `
+                        <h3>Success!</h3>
+                        <p>Duration: ${data.predictedDuration} days</p>
+                        <p>Cost: R${data.predictedCost}</p>
+                    `;
+                } else {
+                    console.error('API call failed:', response.status);
+                    document.getElementById('result').innerHTML = `<p style="color: red;">Error: ${response.status}</p>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html> 

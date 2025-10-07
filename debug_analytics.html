@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics API Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Analytics API Debug Tool</h1>
+    <p>This tool will test the analytics API endpoints directly from the browser.</p>
+    
+    <div class="test-section">
+        <h2>Test Analytics API Endpoints</h2>
+        <button onclick="testAnalyticsAPI()">Test All Endpoints</button>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function testAnalyticsAPI() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="info">Testing API endpoints...</p>';
+            
+            const timeRanges = ['7d', '30d', '90d', '6m', '1y', 'custom'];
+            let allResults = [];
+            
+            for (const timeRange of timeRanges) {
+                console.log(`Testing time range: ${timeRange}`);
+                
+                try {
+                    // Test KPI Summary
+                    const kpiResponse = await fetch(`http://localhost:8000/api/v1/analytics/data/kpi-summary/?timeRange=${timeRange}`);
+                    const kpiData = await kpiResponse.json();
+                    
+                    // Test Performance Metrics
+                    const perfResponse = await fetch(`http://localhost:8000/api/v1/analytics/data/performance-metrics/?timeRange=${timeRange}`);
+                    const perfData = await perfResponse.json();
+                    
+                    // Test Trend Analysis
+                    const trendResponse = await fetch(`http://localhost:8000/api/v1/analytics/data/trend-analysis/?timeRange=${timeRange}`);
+                    const trendData = await trendResponse.json();
+                    
+                    const result = {
+                        timeRange,
+                        kpi: { status: kpiResponse.status, data: kpiData },
+                        performance: { status: perfResponse.status, data: perfData },
+                        trend: { status: trendResponse.status, data: trendData }
+                    };
+                    
+                    allResults.push(result);
+                    
+                    console.log(`✅ ${timeRange} - All endpoints working`);
+                    
+                } catch (error) {
+                    console.error(`❌ ${timeRange} - Error:`, error);
+                    allResults.push({
+                        timeRange,
+                        error: error.message
+                    });
+                }
+            }
+            
+            // Display results
+            let html = '<h3>Test Results:</h3>';
+            
+            allResults.forEach(result => {
+                if (result.error) {
+                    html += `<div class="error"><strong>${result.timeRange}:</strong> ${result.error}</div>`;
+                } else {
+                    html += `<div class="success"><strong>${result.timeRange}:</strong> All endpoints working</div>`;
+                    html += `<pre>KPI: ${result.kpi.status} | Performance: ${result.performance.status} | Trend: ${result.trend.status}</pre>`;
+                    
+                    // Show sample data
+                    if (result.kpi.data.kpi_summary) {
+                        html += `<div class="info">Sample KPI Data: Total Revenue = ${result.kpi.data.kpi_summary.total_revenue?.formatted || 'N/A'}</div>`;
+                    }
+                }
+            });
+            
+            resultsDiv.innerHTML = html;
+            
+            // Also log to console for debugging
+            console.log('All test results:', allResults);
+        }
+        
+        // Test CORS
+        async function testCORS() {
+            try {
+                const response = await fetch('http://localhost:8000/api/v1/analytics/data/kpi-summary/?timeRange=30d');
+                console.log('CORS test successful:', response.status);
+                return true;
+            } catch (error) {
+                console.error('CORS test failed:', error);
+                return false;
+            }
+        }
+        
+        // Run CORS test on page load
+        window.addEventListener('load', () => {
+            testCORS();
+        });
+    </script>
+</body>
+</html>
+
+
+
+

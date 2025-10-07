@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Frontend-Backend Connection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Frontend-Backend Connection Test</h1>
+    <p>This page tests the connection between the frontend and backend for scenario data.</p>
+    
+    <div>
+        <button onclick="testConnection()">Test Connection</button>
+        <button onclick="fetchScenarios()">Fetch Scenarios</button>
+        <button onclick="createTestScenario()">Create Test Scenario</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1/scenarios';
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = message;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+        }
+        
+        async function testConnection() {
+            addResult('Testing basic connection to Django server...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:8000/', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    addResult('✅ Django server is responding', 'success');
+                } else {
+                    addResult(`❌ Django server returned status: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Connection failed: ${error.message}`, 'error');
+                addResult('Make sure the Django server is running on http://localhost:8000', 'error');
+            }
+        }
+        
+        async function fetchScenarios() {
+            addResult('Fetching scenarios from backend...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors'
+                });
+                
+                addResult(`Response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Successfully fetched scenarios from backend', 'success');
+                    addResult(`<strong>Total scenarios:</strong> ${data.count || data.length || 0}`, 'info');
+                    
+                    const scenarios = data.results || data || [];
+                    if (scenarios.length > 0) {
+                        addResult('<strong>Scenarios found:</strong>', 'info');
+                        scenarios.forEach((scenario, index) => {
+                            const impact = scenario.impact || {};
+                            addResult(`
+                                <strong>${index + 1}. ${scenario.name}</strong><br>
+                                Description: ${scenario.description}<br>
+                                Impact: Revenue ${impact.revenueChange || 0}%, Profit ${impact.profitChange || 0}%<br>
+                                ID: ${scenario.id}
+                            `, 'info');
+                        });
+                    } else {
+                        addResult('No scenarios found in backend', 'info');
+                    }
+                    
+                    addResult('<pre>' + JSON.stringify(data, null, 2) + '</pre>', 'info');
+                } else {
+                    const errorText = await response.text();
+                    addResult(`❌ Failed to fetch scenarios: ${response.status}`, 'error');
+                    addResult(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Request failed: ${error.message}`, 'error');
+                if (error.message.includes('CORS')) {
+                    addResult('This might be a CORS issue. Check Django CORS settings.', 'error');
+                }
+            }
+        }
+        
+        async function createTestScenario() {
+            addResult('Creating a test scenario...', 'info');
+            
+            const testScenario = {
+                name: `Test Scenario ${new Date().toISOString()}`,
+                description: 'Test scenario created from frontend',
+                scenario_type: 'combined',
+                changes: {
+                    'Sale_Price_per_KG': 0.10,
+                    'Labor_Expense': -0.05
+                }
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/create/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testScenario),
+                    mode: 'cors'
+                });
+                
+                addResult(`Response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Successfully created test scenario', 'success');
+                    addResult(`Scenario ID: ${data.id}`, 'info');
+                    addResult(`Impact: ${JSON.stringify(data.impact, null, 2)}`, 'info');
+                } else {
+                    const errorText = await response.text();
+                    addResult(`❌ Failed to create scenario: ${response.status}`, 'error');
+                    addResult(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Request failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            addResult('Page loaded. Ready to test connections.', 'info');
+        });
+    </script>
+</body>
+</html>

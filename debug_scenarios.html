@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Scenarios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .scenario-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #fafafa;
+        }
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .impact-badge {
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button.danger {
+            background: #dc3545;
+        }
+        button.danger:hover { background: #c82333; }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .form-group {
+            margin: 10px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            height: 80px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Debug Scenarios Interface</h1>
+        <p>This page helps debug the scenario storage and synchronization system.</p>
+        
+        <div>
+            <button onclick="loadScenarios()">🔄 Load Scenarios</button>
+            <button onclick="testConnection()">🔗 Test Connection</button>
+            <button onclick="clearLog()">🧹 Clear Log</button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="log"></div>
+    </div>
+
+    <div class="container">
+        <h2>📝 Create New Scenario</h2>
+        <div class="form-group">
+            <label for="scenarioName">Scenario Name:</label>
+            <input type="text" id="scenarioName" placeholder="e.g., Cost Optimization Test">
+        </div>
+        <div class="form-group">
+            <label for="scenarioDesc">Description:</label>
+            <textarea id="scenarioDesc" placeholder="Describe the scenario..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="scenarioChanges">Changes (JSON):</label>
+            <textarea id="scenarioChanges" placeholder='{"Sale_Price_per_KG": 0.20, "Labor_Expense": -0.10}'></textarea>
+        </div>
+        <button onclick="createScenario()">✨ Create Scenario</button>
+    </div>
+
+    <div class="container">
+        <h2>📊 Saved Scenarios</h2>
+        <div id="scenariosContainer">
+            <div class="loading">Click "Load Scenarios" to fetch data from backend</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1/scenarios';
+        let scenarios = [];
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.innerHTML = `[${timestamp}] ${message}`;
+            div.className = type;
+            logDiv.appendChild(div);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function setStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('status').innerHTML = '';
+        }
+
+        async function testConnection() {
+            log('Testing connection to Django server...', 'info');
+            try {
+                const response = await fetch('http://localhost:8000/');
+                if (response.ok) {
+                    log('✅ Django server is responding', 'success');
+                    setStatus('Django server is running', 'success');
+                } else {
+                    log(`❌ Django server returned status: ${response.status}`, 'error');
+                    setStatus('Django server error', 'error');
+                }
+            } catch (error) {
+                log(`❌ Connection failed: ${error.message}`, 'error');
+                setStatus('Cannot connect to Django server', 'error');
+            }
+        }
+
+        async function loadScenarios() {
+            log('Loading scenarios from backend...', 'info');
+            setStatus('Loading scenarios...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                log(`Response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Successfully loaded scenarios`, 'success');
+                    log(`Raw response: <pre>${JSON.stringify(data, null, 2)}</pre>`, 'info');
+                    
+                    scenarios = data.results || data || [];
+                    log(`Found ${scenarios.length} scenarios`, 'info');
+                    
+                    displayScenarios();
+                    setStatus(`Loaded ${scenarios.length} scenarios successfully`, 'success');
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Failed to load scenarios: ${response.status}`, 'error');
+                    log(`Error: ${errorText}`, 'error');
+                    setStatus('Failed to load scenarios', 'error');
+                }
+            } catch (error) {
+                log(`❌ Request failed: ${error.message}`, 'error');
+                setStatus('Request failed', 'error');
+            }
+        }
+
+        function displayScenarios() {
+            const container = document.getElementById('scenariosContainer');
+            
+            if (scenarios.length === 0) {
+                container.innerHTML = '<div class="loading">No scenarios found</div>';
+                return;
+            }
+
+            let html = '';
+            scenarios.forEach((scenario, index) => {
+                const impact = scenario.impact || {};
+                const revenueChange = impact.revenueChange || 0;
+                const profitChange = impact.profitChange || 0;
+                
+                html += `
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <div>
+                                <h3>${scenario.name}</h3>
+                                <p>${scenario.description}</p>
+                                <small>ID: ${scenario.id}</small>
+                            </div>
+                            <div class="impact-badge">
+                                Revenue: ${revenueChange > 0 ? '+' : ''}${revenueChange}%<br>
+                                Profit: ${profitChange > 0 ? '+' : ''}${profitChange}%
+                            </div>
+                        </div>
+                        <div>
+                            <button onclick="runAnalysis('${scenario.id}')">⚡ Run Analysis</button>
+                            <button onclick="deleteScenario('${scenario.id}')" class="danger">🗑️ Delete</button>
+                            <button onclick="showDetails('${scenario.id}')">👁️ Details</button>
+                        </div>
+                        <div id="details-${scenario.id}" style="display: none;">
+                            <h4>Scenario Details:</h4>
+                            <pre>${JSON.stringify(scenario, null, 2)}</pre>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        async function createScenario() {
+            const name = document.getElementById('scenarioName').value.trim();
+            const description = document.getElementById('scenarioDesc').value.trim();
+            const changesText = document.getElementById('scenarioChanges').value.trim();
+            
+            if (!name || !description || !changesText) {
+                log('❌ Please fill in all fields', 'error');
+                return;
+            }
+            
+            let changes;
+            try {
+                changes = JSON.parse(changesText);
+            } catch (error) {
+                log('❌ Invalid JSON in changes field', 'error');
+                return;
+            }
+            
+            const scenarioData = {
+                name,
+                description,
+                scenario_type: 'combined',
+                changes
+            };
+            
+            log(`Creating scenario: ${name}`, 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/create/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(scenarioData)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Scenario created successfully: ${data.id}`, 'success');
+                    log(`Impact: ${JSON.stringify(data.impact, null, 2)}`, 'info');
+                    
+                    // Clear form
+                    document.getElementById('scenarioName').value = '';
+                    document.getElementById('scenarioDesc').value = '';
+                    document.getElementById('scenarioChanges').value = '';
+                    
+                    // Reload scenarios
+                    await loadScenarios();
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Failed to create scenario: ${response.status}`, 'error');
+                    log(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Request failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function runAnalysis(scenarioId) {
+            log(`Running analysis for scenario: ${scenarioId}`, 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/${scenarioId}/run/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Analysis completed: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Analysis failed: ${response.status}`, 'error');
+                    log(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Request failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function deleteScenario(scenarioId) {
+            if (!confirm('Are you sure you want to delete this scenario?')) {
+                return;
+            }
+            
+            log(`Deleting scenario: ${scenarioId}`, 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scenarios/${scenarioId}/delete/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Scenario deleted: ${data.message}`, 'success');
+                    
+                    // Reload scenarios
+                    await loadScenarios();
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Failed to delete scenario: ${response.status}`, 'error');
+                    log(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Request failed: ${error.message}`, 'error');
+            }
+        }
+
+        function showDetails(scenarioId) {
+            const detailsDiv = document.getElementById(`details-${scenarioId}`);
+            if (detailsDiv.style.display === 'none') {
+                detailsDiv.style.display = 'block';
+            } else {
+                detailsDiv.style.display = 'none';
+            }
+        }
+
+        // Auto-load scenarios on page load
+        window.addEventListener('load', () => {
+            log('Page loaded. Ready to debug scenarios.', 'info');
+            testConnection();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "retraining_summary": {
+    "timestamp": "2025-09-26T21:02:15.511343",
+    "chrome_data_records": 2192,
+    "chrome_data_date_range": {
+      "start": "2020-01-01",
+      "end": "2025-12-31"
+    },
+    "chrome_price_range": {
+      "min": 2669.22,
+      "max": 3074.18,
+      "mean": 2886.280374087591
+    }
+  },
+  "model_performance": {
+    "profit_model": {
+      "r2_score": 0.9991597834255923,
+      "mse": 40775585751.64222,
+      "rmse": 201929.65545368075,
+      "mae": 39840.58128395427,
+      "best_params": {
+        "random_state": 42,
+        "n_estimators": 100,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1,
+        "max_depth": 20
+      }
+    },
+    "duration_model": {
+      "r2_score": 0.8703085274681316,
+      "mse": 1.2481319632253776,
+      "rmse": 1.117198264958095,
+      "mae": 0.8984747403711587,
+      "best_params": {
+        "random_state": 42,
+        "n_estimators": 100,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "max_depth": 10
+      }
+    }
+  },
+  "scenario_testing": {
+    "total_scenarios": 21,
+    "successful_scenarios": 21,
+    "failed_scenarios": 0,
+    "errors": [
+      "baseline: Unrealistic negative profit: -1645467.3575000032",
+      "labor_increase_10: Unrealistic negative profit: -1644965.2825000032",
+      "labor_increase_20: Unrealistic negative profit: -1644965.2825000032",
+      "labor_increase_50: Unrealistic negative profit: -1644965.2825000032",
+      "utilities_increase_15: Unrealistic negative profit: -1645467.3575000032",
+      "utilities_increase_30: Unrealistic negative profit: -1645467.3575000032",
+      "maintenance_increase_25: Unrealistic negative profit: -1645998.3777000033",
+      "chemicals_increase_20: Unrealistic negative profit: -1645467.3575000032",
+      "admin_increase_10: Unrealistic negative profit: -1646672.6900000032",
+      "chrome_price_increase_20: Unrealistic negative profit: -1645432.6830000035",
+      "chrome_price_increase_50: Unrealistic negative profit: -1645439.0788000033",
+      "quantity_increase_25: Unrealistic negative profit: -2041507.4858999995",
+      "quantity_increase_50: Unrealistic negative profit: -2446392.1033999994",
+      "cost_price_increase_10: Unrealistic negative profit: -3089363.8856999995",
+      "cost_price_increase_20: Unrealistic negative profit: -4597616.889000004",
+      "combined_scenario_1: Unrealistic negative profit: -1645496.3027000034",
+      "combined_scenario_3: Unrealistic negative profit: -1645496.3027000034"
+    ]
+  },
+  "visualization_relevance": {
+    "total_scenarios_checked": 21,
+    "scenarios_with_relevant_visualizations": 21
+  },
+  "recommendations": [
+    "Review and fix scenario errors before deployment"
+  ]
+}

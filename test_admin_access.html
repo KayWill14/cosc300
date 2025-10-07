@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Admin Access Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .success { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .info { background: #d1ecf1; color: #0c5460; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .warning { background: #fff3cd; color: #856404; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover { background: #0056b3; }
+        .admin-link {
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .admin-link:hover { background: #218838; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .step {
+            border-left: 4px solid #007bff;
+            padding-left: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Django Admin Access Test</h1>
+        <p>This page helps you access and verify the Django admin interface for scenarios.</p>
+        
+        <div class="success">
+            <strong>✅ Admin Configuration Complete</strong><br>
+            All scenario models are now registered in the Django admin interface.
+        </div>
+        
+        <div class="info">
+            <strong>📊 Current Database Status:</strong><br>
+            • 10 scenarios in database<br>
+            • All models registered in admin<br>
+            • Superuser account available: <strong>admin</strong>
+        </div>
+        
+        <div class="step">
+            <h3>Step 1: Access Django Admin</h3>
+            <a href="http://localhost:8000/admin/" class="admin-link" target="_blank">
+                🚀 Open Django Admin
+            </a>
+            <p><strong>URL:</strong> http://localhost:8000/admin/</p>
+        </div>
+        
+        <div class="step">
+            <h3>Step 2: Login Credentials</h3>
+            <div class="warning">
+                <strong>Username:</strong> admin<br>
+                <strong>Email:</strong> blackdelta1.o152@tuta.io<br>
+                <strong>Password:</strong> [Your admin password]
+            </div>
+            <p>If you don't remember the password, you can reset it using Django management commands.</p>
+        </div>
+        
+        <div class="step">
+            <h3>Step 3: Find Scenarios Section</h3>
+            <p>After logging in, you should see a <strong>"SCENARIOS"</strong> section in the admin interface with:</p>
+            <ul>
+                <li><strong>Scenarios</strong> - Main scenario management</li>
+                <li><strong>Scenario variables</strong> - Variable definitions</li>
+                <li><strong>Scenario modifications</strong> - Scenario changes</li>
+                <li><strong>Cost scenarios</strong> - Cost-specific scenarios</li>
+                <li><strong>Price scenarios</strong> - Price-specific scenarios</li>
+                <li><strong>Operational scenarios</strong> - Operational scenarios</li>
+                <li><strong>Scenario results</strong> - Analysis results</li>
+                <li><strong>Scenario comparisons</strong> - Scenario comparisons</li>
+                <li><strong>Sensitivity analyses</strong> - Sensitivity analysis data</li>
+            </ul>
+        </div>
+        
+        <div class="step">
+            <h3>Step 4: View Scenarios</h3>
+            <p>Click on <strong>"Scenarios"</strong> to see all 10 scenarios with:</p>
+            <ul>
+                <li>Scenario name and description</li>
+                <li>Scenario type and status</li>
+                <li>Revenue, profit, and cost change percentages</li>
+                <li>Created by and creation date</li>
+                <li>Full scenario details and changes</li>
+            </ul>
+        </div>
+        
+        <button onclick="testAdminConnection()">🔗 Test Admin Connection</button>
+        <button onclick="showAdminFeatures()">📋 Show Admin Features</button>
+        
+        <div id="testResults"></div>
+    </div>
+
+    <div class="container">
+        <h2>🛠️ Admin Features Available</h2>
+        
+        <h3>Scenario Management</h3>
+        <ul>
+            <li><strong>List View:</strong> See all scenarios with key metrics</li>
+            <li><strong>Search:</strong> Search by name, description, or creator</li>
+            <li><strong>Filter:</strong> Filter by type, status, or creation date</li>
+            <li><strong>Add:</strong> Create new scenarios directly from admin</li>
+            <li><strong>Edit:</strong> Modify existing scenarios</li>
+            <li><strong>Delete:</strong> Remove scenarios</li>
+        </ul>
+        
+        <h3>Impact Display</h3>
+        <p>The admin interface shows calculated impact metrics:</p>
+        <ul>
+            <li><strong>Revenue Change:</strong> Percentage change in revenue</li>
+            <li><strong>Profit Change:</strong> Percentage change in profit</li>
+            <li><strong>Cost Change:</strong> Percentage change in costs</li>
+        </ul>
+        
+        <h3>Data Management</h3>
+        <ul>
+            <li><strong>Scenario Changes:</strong> View JSON data of parameter modifications</li>
+            <li><strong>Access Control:</strong> Manage public/private scenarios</li>
+            <li><strong>User Permissions:</strong> Control who can access scenarios</li>
+            <li><strong>Results Tracking:</strong> View analysis results and metrics</li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <h2>🚨 Troubleshooting</h2>
+        
+        <h3>If you can't see scenarios in admin:</h3>
+        <ol>
+            <li><strong>Check URL:</strong> Make sure you're accessing http://localhost:8000/admin/</li>
+            <li><strong>Login:</strong> Ensure you're logged in as admin user</li>
+            <li><strong>Refresh:</strong> Try refreshing the admin page</li>
+            <li><strong>Browser Cache:</strong> Clear browser cache and try again</li>
+            <li><strong>Server Restart:</strong> Restart Django server if needed</li>
+        </ol>
+        
+        <h3>If you get permission errors:</h3>
+        <ul>
+            <li>Make sure you're logged in as a superuser</li>
+            <li>Check that the user has admin permissions</li>
+        </ul>
+        
+        <h3>If scenarios don't appear:</h3>
+        <ul>
+            <li>Verify Django server is running</li>
+            <li>Check that scenarios app is in INSTALLED_APPS</li>
+            <li>Ensure admin.py is properly configured</li>
+        </ul>
+    </div>
+
+    <script>
+        function testAdminConnection() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<div class="info">Testing admin connection...</div>';
+            
+            fetch('http://localhost:8000/admin/')
+                .then(response => {
+                    if (response.ok) {
+                        resultsDiv.innerHTML = '<div class="success">✅ Django admin is accessible at http://localhost:8000/admin/</div>';
+                    } else {
+                        resultsDiv.innerHTML = `<div class="warning">⚠️ Admin returned status: ${response.status}</div>`;
+                    }
+                })
+                .catch(error => {
+                    resultsDiv.innerHTML = `<div class="warning">❌ Cannot access admin: ${error.message}</div>`;
+                });
+        }
+        
+        function showAdminFeatures() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = `
+                <div class="info">
+                    <h4>📋 Admin Features Summary</h4>
+                    <pre>
+Scenarios Admin Features:
+├── List Display: name, type, status, creator, dates, impact
+├── Filters: type, status, creation date, public/private
+├── Search: name, description, creator username
+├── Fieldsets: Basic info, time period, changes, access control
+├── Impact Display: Revenue, profit, cost change percentages
+├── Readonly Fields: ID, timestamps
+└── Horizontal Filter: allowed users selection
+
+Other Scenario Models:
+├── Scenario Variables - Parameter definitions
+├── Scenario Modifications - Change tracking
+├── Cost Scenarios - Cost-specific data
+├── Price Scenarios - Price-specific data
+├── Operational Scenarios - Operational data
+├── Scenario Results - Analysis results
+├── Scenario Comparisons - Comparison data
+└── Sensitivity Analyses - Sensitivity data
+                    </pre>
+                </div>
+            `;
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            testAdminConnection();
+        });
+    </script>
+</body>
+</html>
